@@ -1,0 +1,9 @@
+{
+  "servers": {
+    "mobilewright": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@mobilewright/mcp@latest"]
+    }
+  }
+}

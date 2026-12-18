@@ -1,0 +1,21 @@
+{
+  "name": "agentic-mobile-setup",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "mobilewright test",
+    "test:mobile": "mobilewright test",
+    "mobile:doctor": "mobilewright doctor",
+    "mobile:report": "mobilewright show-report"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@browserstack/mobilewright": "^0.2.0",
+    "@mobilewright/test": "^1.1.0",
+    "dotenv": "^18.0.10",
+    "mobilewright": "^1.1.0"
+  }
+}

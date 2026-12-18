@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mobilewright Case Study — AI-driven Mobile Test Automation</title>
+<style>
+:root{
+  --bg:#F4F5FB; --card:#fff; --ink:#14142B; --muted:#5B5F7A; --line:#E4E6F2;
+  --p1:#5B3DF5; --p2:#2D8CFF; --ok:#12A66A; --warn:#E08A00; --bad:#D6314B;
+  --soft:#EEEBFF; --code:#101326; --r:18px;
+  --shadow:0 1px 2px rgba(20,20,43,.06),0 8px 24px rgba(20,20,43,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:Inter,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;font-size:15px}
+a{color:var(--p1);text-decoration:none} a:hover{text-decoration:underline}
+.app{display:grid;grid-template-columns:268px 1fr;min-height:100vh}
+/* sidebar */
+.rail{position:sticky;top:0;height:100vh;overflow:auto;background:#0F1124;color:#C9CCE8;padding:22px 14px}
+.brand{display:flex;gap:10px;align-items:center;padding:4px 8px 18px;color:#fff;font-weight:700;letter-spacing:.2px}
+.logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--p1),var(--p2));display:grid;place-items:center;font-weight:800}
+.rail small{display:block;color:#8E92B8;font-weight:500;font-size:11px}
+.rail a{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;color:#C9CCE8;font-size:13.5px;cursor:pointer}
+.rail a:hover{background:#1A1D3A;text-decoration:none}
+.rail a.on{background:linear-gradient(135deg,var(--p1),#4A63F5);color:#fff}
+.rail a i{font-style:normal;width:22px;height:22px;border-radius:7px;background:#1E2146;display:grid;place-items:center;font-size:11px;font-weight:700;flex:none}
+.rail a.on i{background:rgba(255,255,255,.2)}
+.group{font-size:10.5px;text-transform:uppercase;letter-spacing:1.2px;color:#6E73A0;padding:14px 10px 6px}
+/* main */
+main{padding:28px 40px 90px;max-width:1180px;width:100%}
+.topbar{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.bar{flex:1;height:6px;background:var(--line);border-radius:9px;overflow:hidden}
+.bar b{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--p1),var(--p2));transition:width .3s}
+.count{font-size:12px;color:var(--muted);white-space:nowrap}
+.page{display:none;animation:in .25s ease}
+.page.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.eyebrow{font-size:12px;font-weight:700;color:var(--p1);text-transform:uppercase;letter-spacing:1.4px}
+h1{font-size:34px;line-height:1.15;margin:6px 0 10px;letter-spacing:-.5px}
+h2{font-size:20px;margin:0 0 8px;letter-spacing:-.2px}
+h3{font-size:15px;margin:0 0 6px}
+.lead{font-size:17px;color:var(--muted);max-width:820px;margin-bottom:20px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,1fr)} .g3{grid-template-columns:repeat(3,1fr)} .g4{grid-template-columns:repeat(4,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:var(--shadow)}
+.card.hero{background:linear-gradient(135deg,#5B3DF5 0%,#2D8CFF 100%);color:#fff;border:0}
+.card.hero .lead,.card.hero p{color:#E8EBFF}
+.card.soft{background:var(--soft);border-color:#DAD4FF;box-shadow:none}
+.stack>*+*{margin-top:16px}
+.kpi{font-size:30px;font-weight:800;letter-spacing:-.5px;line-height:1.1}
+.kpi small{display:block;font-size:12px;font-weight:600;color:var(--muted);letter-spacing:0;margin-top:4px}
+.pill{display:inline-block;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--soft);color:var(--p1)}
+.pill.ok{background:#E2F7EE;color:var(--ok)} .pill.warn{background:#FFF1D6;color:var(--warn)} .pill.bad{background:#FFE4E9;color:var(--bad)}
+ul.clean{list-style:none} ul.clean li{padding:5px 0 5px 22px;position:relative}
+ul.clean li:before{content:"";position:absolute;left:4px;top:13px;width:8px;height:8px;border-radius:3px;background:linear-gradient(135deg,var(--p1),var(--p2))}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:13.5px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
+th{background:#F0F1FA;text-align:left;font-weight:700;padding:10px 12px;font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:#42466A}
+td{padding:10px 12px;border-top:1px solid var(--line);vertical-align:top}
+td code,p code,li code{background:#F0F1FA;padding:1px 6px;border-radius:6px;font-size:12.5px}
+.yes{color:var(--ok);font-weight:700} .no{color:var(--bad);font-weight:700} .mid{color:var(--warn);font-weight:700}
+pre{background:var(--code);color:#E6E8FF;border-radius:14px;padding:16px 16px 16px;font-size:12.5px;line-height:1.55;overflow:auto;position:relative;font-family:"Cascadia Code",Consolas,"SF Mono",monospace}
+pre .c{color:#7C83B5} pre .k{color:#9AA7FF} pre .s{color:#8DE3B5}
+.copy{position:absolute;top:8px;right:8px;border:0;background:#25294F;color:#C9CCE8;font-size:11px;padding:4px 9px;border-radius:8px;cursor:pointer}
+.copy:hover{background:#343A72}
+.cap{font-size:12px;color:var(--muted);margin:6px 2px 0}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button{border:1px solid var(--line);background:#fff;padding:7px 13px;border-radius:99px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.panel{display:none} .panel.on{display:block}
+.note{border-left:4px solid var(--p2);background:#EAF3FF;border-radius:10px;padding:11px 14px;font-size:13.5px}
+.note.warn{border-color:var(--warn);background:#FFF6E3} .note.ok{border-color:var(--ok);background:#E8F8F0}
+.flow{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}
+.step{flex:1 1 130px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;font-size:13px;position:relative;box-shadow:var(--shadow)}
+.step b{display:block;font-size:11px;color:var(--p1);text-transform:uppercase;letter-spacing:1px;margin-bottom:3px}
+.step.gate{background:var(--soft);border-color:#CFC7FF}
+.arrow{align-self:center;color:#9AA0C8;font-weight:700}
+.arch{display:grid;gap:10px}
+.lane{display:grid;gap:10px;grid-template-columns:repeat(4,1fr)}
+.box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center;font-size:13px;box-shadow:var(--shadow)}
+.box.hl{background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff;border:0}
+.box small{display:block;color:var(--muted);font-size:11.5px} .box.hl small{color:#E3E7FF}
+.lanelabel{font-size:11px;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);font-weight:700;margin-top:6px}
+.bars .row{display:grid;grid-template-columns:150px 1fr 70px;gap:10px;align-items:center;margin:8px 0;font-size:13px}
+.bars .t{height:12px;background:var(--line);border-radius:9px;overflow:hidden}
+.bars .t i{display:block;height:100%;background:linear-gradient(90deg,var(--p1),var(--p2));border-radius:9px}
+.nav{position:fixed;left:268px;right:0;bottom:0;display:flex;justify-content:space-between;align-items:center;padding:12px 40px;background:rgba(244,245,251,.92);backdrop-filter:blur(8px);border-top:1px solid var(--line);z-index:5}
+.nav button{border:0;border-radius:12px;padding:10px 18px;font-weight:700;cursor:pointer;font-size:14px}
+.nav .prev{background:#fff;border:1px solid var(--line);color:var(--ink)}
+.nav .next{background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff}
+.nav button:disabled{opacity:.35;cursor:default}
+.nav span{font-size:12px;color:var(--muted)}
+.foot{margin-top:28px;font-size:12px;color:var(--muted)}
+/* presenter tools */
+.tools{position:fixed;top:14px;right:18px;z-index:50;display:flex;gap:6px;background:rgba(15,17,36,.92);padding:6px;border-radius:14px;box-shadow:0 8px 24px rgba(20,20,43,.25)}
+.tools button{border:0;background:#1E2146;color:#E6E8FF;font-size:12.5px;font-weight:600;padding:7px 11px;border-radius:9px;cursor:pointer;display:flex;gap:6px;align-items:center}
+.tools button:hover{background:#2C316A}
+.tools button.on{background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff}
+.tools kbd{font-family:inherit;font-size:10px;background:rgba(255,255,255,.15);padding:1px 5px;border-radius:5px}
+body.slide .tools{opacity:.3;transition:opacity .2s} body.slide .tools:hover{opacity:1}
+body.slide .app{grid-template-columns:1fr}
+body.slide .rail{display:none}
+body.slide main{max-width:none;padding:56px 4vw 90px}
+body.slide .nav{left:0}
+body.slide .page{zoom:var(--fit,1)}
+#laser{position:fixed;left:0;top:0;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:radial-gradient(circle,#fff 0 18%,#FF2D4B 22% 55%,rgba(255,45,75,0) 72%);box-shadow:0 0 18px 6px rgba(255,45,75,.55);pointer-events:none;z-index:99;display:none}
+.ripple{position:fixed;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:3px solid #FF2D4B;pointer-events:none;z-index:98;animation:rip .6s ease-out forwards}
+@keyframes rip{to{transform:scale(4);opacity:0}}
+body.laser,body.laser *{cursor:none!important}
+#ink{position:fixed;inset:0;z-index:40;display:none;cursor:crosshair}
+body.pen #ink{display:block}
+@media(max-width:980px){.app{grid-template-columns:1fr}.rail{position:static;height:auto}.nav{left:0}.g2,.g3,.g4,.lane{grid-template-columns:1fr}main{padding:20px}}
+@media print{
+  .rail,.nav,.topbar,.copy,.tools,#laser,#ink,.ripple{display:none!important}
+  body.slide .page{zoom:1}
+  .app{display:block} main{padding:0;max-width:none}
+  .page{display:block!important;break-after:page;page-break-after:always;animation:none}
+  body{background:#fff} .card,table,.step,.box{box-shadow:none}
+  pre{white-space:pre-wrap}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="rail" id="rail">
+  <div class="brand"><div class="logo">M</div><div>Mobilewright<small>Case study &middot; Dec 2026</small></div></div>
+</aside>
+<main>
+<div class="topbar"><div class="bar"><b id="prog"></b></div><div class="count" id="count"></div></div>
+
+<!-- 1 -->
+<section class="page" data-group="Overview" data-title="Executive summary">
+  <div class="eyebrow">Case study</div>
+  <h1>Mobilewright: Playwright-style mobile testing, driven by AI agents</h1>
+  <p class="lead">What it is, who builds it, how it compares with Appium, and how we used it (with our own Test Case Automator and Setup agents) to turn a manual test case into a verified automated test on a local emulator and a BrowserStack real device.</p>
+  <div class="grid g4">
+    <div class="card"><div class="kpi">541<small>GitHub stars &middot; mobilewright</small></div></div>
+    <div class="card"><div class="kpi">11.3k<small>GitHub stars &middot; mobile-mcp (the MCP engine)</small></div></div>
+    <div class="card"><div class="kpi">751k<small>npm downloads, 13 Nov &ndash; 12 Dec 2026</small></div></div>
+    <div class="card"><div class="kpi">37<small>MCP tools available to agents in our workspace</small></div></div>
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card hero">
+      <h2>The one-paragraph answer</h2>
+      <p>Mobilewright gives mobile apps the developer experience Playwright gave the web: one API for iOS and Android, locators based on what users see, automatic waiting, and first-class support for AI agents through MCP and a CLI. Agents explore the app, and the result is committed as a deterministic test that runs in CI with no model calls.</p>
+    </div>
+    <div class="card">
+      <h2>What we proved in this project</h2>
+      <ul class="clean">
+        <li>Setup of the whole toolchain through one agent file, <code>mobilewright-setup.md</code>.</li>
+        <li>A 7-step manual test case (TC-001) automated by <code>test-case-automator.md</code> into 3 page objects, 1 spec and 1 data file.</li>
+        <li><span class="yes">Verified locally:</span> 3 consecutive passes. <span class="yes">Verified on BrowserStack:</span> 2 of 2 passes on a real Samsung Galaxy S25 (Android 17).</li>
+      </ul>
+    </div>
+  </div>
+  <div class="note" style="margin-top:16px"><b>Reading guide.</b> Use the left menu, the Next/Previous buttons or the arrow keys. Press <b>Ctrl+P</b> to export every page as a PDF. Figures labelled &ldquo;measured&rdquo; come from our own runs; figures labelled &ldquo;source&rdquo; come from public pages captured on 14 Dec 2026.</div>
+</section>
+
+<!-- 2 -->
+<section class="page" data-group="Overview" data-title="What is Mobilewright">
+  <div class="eyebrow">Product</div>
+  <h1>What is Mobilewright?</h1>
+  <p class="lead">An open-source (Apache-2.0) framework for mobile automation and testing. It controls iOS and Android simulators, emulators and real devices from tests, scripts, coding agents and MCP clients, with a developer experience inspired by Playwright.</p>
+  <div class="grid g2">
+    <div class="card">
+      <h2>Key capabilities</h2>
+      <ul class="clean">
+        <li><b>One API, two platforms.</b> Native and hybrid apps on iOS and Android.</li>
+        <li><b>Playwright-style locators.</b> <code>getByRole</code>, <code>getByLabel</code>, <code>getByText</code>, <code>getByTestId</code>, <code>getByPlaceholder</code>.</li>
+        <li><b>Auto-waiting.</b> Actions wait until the element is actionable; assertions retry until true or timeout.</li>
+        <li><b>Agent-ready.</b> A CLI for shell-based agents and an MCP server for tool-calling agents.</li>
+        <li><b>Dev tools.</b> Inspector (find locators), Codegen (record tests), HTML reports.</li>
+        <li><b>WebViews</b> via a Playwright-compatible Page API.</li>
+        <li><b>Cloud devices</b> by swapping one <code>driver</code> line in the config.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2>Requirements</h2>
+      <ul class="clean">
+        <li>Node.js 22.12 or newer.</li>
+        <li>Android: JDK, Android SDK, <code>ANDROID_HOME</code>, <code>adb</code> on PATH, a running emulator or a USB-debugging device.</li>
+        <li>iOS: macOS with Xcode for simulators; a provisioning profile for real iPhones.</li>
+        <li>Our environment: Windows, Node 22.18, Android emulator <code>Pixel_10_Pro_XL</code>, Mobilewright 1.1.0.</li>
+      </ul>
+      <p class="cap">Source: Mobilewright README. Local device control is done by the bundled <b>mobilecli</b>.</p>
+    </div>
+  </div>
+  <h2 style="margin:22px 0 10px">Architecture at a glance</h2>
+  <div class="card arch">
+    <div class="lanelabel">Who drives it</div>
+    <div class="lane">
+      <div class="box">Mobilewright Test<small>@mobilewright/test</small></div>
+      <div class="box">Mobilewright CLI<small>mobilewright-cli</small></div>
+      <div class="box">Mobilewright MCP<small>@mobilewright/mcp</small></div>
+      <div class="box">Library<small>import from "mobilewright"</small></div>
+    </div>
+    <div class="lanelabel">Core</div>
+    <div class="lane" style="grid-template-columns:1fr"><div class="box hl">@mobilewright/core &mdash; Device &middot; Screen &middot; Locator &middot; Assertions<small>Auto-wait, retries, accessibility-tree queries</small></div></div>
+    <div class="lanelabel">Drivers (pick one)</div>
+    <div class="lane">
+      <div class="box">mobilecli<small>local + remote devices</small></div>
+      <div class="box">Mobile Next Cloud<small>bundled driver</small></div>
+      <div class="box">BrowserStack / Sauce Labs<small>vendor drivers</small></div>
+      <div class="box">TestMu AI / TestingBot<small>vendor drivers</small></div>
+    </div>
+    <div class="lanelabel">Targets</div>
+    <div class="lane">
+      <div class="box">iOS simulator</div><div class="box">Android emulator</div><div class="box">Real iPhone</div><div class="box">Real Android</div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="page" data-group="Overview" data-title="Who developed it">
+  <div class="eyebrow">Origin</div>
+  <h1>Who developed Mobilewright?</h1>
+  <p class="lead">Mobilewright is built by <b>Mobile Next</b>, the company behind the popular <b>Mobile MCP</b> server. The Mobilewright repository describes itself as &ldquo;Playwright for mobile: one API for iOS and Android apps and devices.&rdquo;</p>
+  <div class="grid g3">
+    <div class="card"><h3>Company</h3><p><b>Mobile Next</b> (GitHub org <code>mobile-next</code>, United States). Positioning: &ldquo;Infrastructure for mobile development and QA&rdquo; with MCP, CLI and a REST API, plus a real-device cloud.</p></div>
+    <div class="card"><h3>Lead author</h3><p><b>Gil Megidish</b> (GitHub <code>gmegidish</code>), listed on his profile as Founder at Mobile Next. He is the top contributor: 334 of the commits in the Mobilewright repo at capture time, followed by 24, 14, 4 and 3 from others.</p></div>
+    <div class="card"><h3>Licence &amp; openness</h3><p>Apache-2.0. Public repo, code of conduct, security policy, roadmap and contribution guide. Vendor drivers for BrowserStack, Sauce Labs, TestMu AI and TestingBot are maintained by those vendors.</p></div>
+  </div>
+  <h2 style="margin:22px 0 10px">Timeline</h2>
+  <div class="flow">
+    <div class="step"><b>28 Mar 2025</b>mobile-mcp repository created. It grows to 11.3k stars and 1k forks.</div><div class="arrow">&rarr;</div>
+    <div class="step"><b>24 Mar 2026</b>mobilewright repository and first npm publish.</div><div class="arrow">&rarr;</div>
+    <div class="step"><b>Dec 2026</b>mobilewright 1.1.0; 541 stars, 80 forks, ~751k npm downloads in the last 30 days.</div>
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card"><h2>Why this matters for adoption</h2>
+      <ul class="clean"><li>It builds on a widely used MCP server rather than starting from zero.</li><li>Four cloud vendors ship their own drivers, which signals ecosystem buy-in.</li><li>Apache-2.0 means no licence fee for the framework itself.</li></ul></div>
+    <div class="card"><h2>Honest caveat</h2>
+      <div class="note warn">Mobilewright is young: the repository is under nine months old and the 1.x line is recent. Mobile Next also sells a cloud product, so read vendor comparisons critically and confirm claims in a pilot.</div></div>
+  </div>
+  <p class="cap">Sources: github.com/mobile-next/mobilewright, github.com/mobile-next/mobile-mcp, GitHub API (contributors, org profile), npm registry, captured 14 Dec 2026.</p>
+</section>
+
+<!-- 4 -->
+<section class="page" data-group="Overview" data-title="Ecosystem & packages">
+  <div class="eyebrow">Ecosystem</div>
+  <h1>Four ways to use it, one engine underneath</h1>
+  <div class="grid g4">
+    <div class="card"><span class="pill">Test</span><h3 style="margin-top:8px">Mobilewright Test</h3><p>Repeatable end-to-end tests. Extends Playwright Test with <code>device</code> and <code>screen</code> fixtures, retries and HTML reports.</p><p class="cap"><code>npm init mobilewright@latest</code></p></div>
+    <div class="card"><span class="pill">CLI</span><h3 style="margin-top:8px">Mobilewright CLI</h3><p>Shell commands for coding agents. Returns compact accessibility snapshots with element refs and prints equivalent test code.</p><p class="cap"><code>npm i -g @mobilewright/cli</code></p></div>
+    <div class="card"><span class="pill">MCP</span><h3 style="margin-top:8px">Mobilewright MCP</h3><p>Structured tools over the Model Context Protocol for Copilot, Claude, Cursor, Codex and others.</p><p class="cap"><code>npx -y @mobilewright/mcp@latest</code></p></div>
+    <div class="card"><span class="pill">Library</span><h3 style="margin-top:8px">Library</h3><p>Use in plain Node scripts: launch, tap, screenshot, close. Good for utilities and data tasks.</p><p class="cap"><code>npm install mobilewright</code></p></div>
+  </div>
+  <h2 style="margin:22px 0 10px">Packages</h2>
+  <table>
+    <tr><th>Package</th><th>Role</th></tr>
+    <tr><td><code>mobilewright</code></td><td>Library with <code>ios</code> / <code>android</code> launchers, <code>expect</code>, <code>defineConfig</code> and the test/utility commands</td></tr>
+    <tr><td><code>@mobilewright/test</code></td><td>Playwright Test integration with mobile fixtures and assertions</td></tr>
+    <tr><td><code>@mobilewright/cli</code></td><td>The <code>mobilewright-cli</code> executable and bundled agent skill</td></tr>
+    <tr><td><code>@mobilewright/mcp</code></td><td>MCP server entry point, powered by Mobile MCP</td></tr>
+    <tr><td><code>@mobilewright/core</code></td><td>Device, Screen, Locator and assertion implementations</td></tr>
+    <tr><td><code>@mobilewright/driver-mobilecli</code></td><td>Driver for local and remote mobilecli devices</td></tr>
+    <tr><td><code>@mobilewright/driver-mobilenext</code></td><td>Driver for Mobile Next Cloud</td></tr>
+  </table>
+  <p class="cap">Our project installs: mobilewright 1.1.0, @mobilewright/test 1.1.0, @browserstack/mobilewright 0.2.0, dotenv, plus the global @mobilewright/cli.</p>
+</section>
+
+<!-- 5 -->
+<section class="page" data-group="MCP & CLI" data-title="MCP tools for mobile testing">
+  <div class="eyebrow">Model Context Protocol</div>
+  <h1>MCP tools related to mobile app testing</h1>
+  <p class="lead">The Mobilewright MCP server exposes device control as structured tools. The agent reads the screen from the <b>accessibility tree</b> (no vision model needed) and falls back to screenshots and coordinates only when required. Our workspace registers 37 tools; the main groups are below.</p>
+  <div class="grid g2">
+    <div class="card"><h3>Device management</h3>
+      <table><tr><th>Tool</th><th>What it does</th></tr>
+      <tr><td><code>mobile_list_available_devices</code></td><td>List simulators, emulators, real devices</td></tr>
+      <tr><td><code>mobile_get_screen_size</code></td><td>Screen size in pixels</td></tr>
+      <tr><td><code>mobile_get_orientation</code> / <code>set_orientation</code></td><td>Read or change portrait/landscape</td></tr>
+      <tr><td><code>mobile_set_location</code></td><td>Override GPS location</td></tr>
+      <tr><td><code>mobile_clipboard</code></td><td>Read or replace clipboard</td></tr>
+      <tr><td><code>mobile_fold_device</code></td><td>Fold/unfold foldables</td></tr></table></div>
+    <div class="card"><h3>App management</h3>
+      <table><tr><th>Tool</th><th>What it does</th></tr>
+      <tr><td><code>mobile_list_apps</code></td><td>Installed apps</td></tr>
+      <tr><td><code>mobile_install_app</code></td><td>Install .apk / .ipa / .app / .zip</td></tr>
+      <tr><td><code>mobile_launch_app</code></td><td>Launch by package / bundle ID</td></tr>
+      <tr><td><code>mobile_terminate_app</code></td><td>Stop an app</td></tr>
+      <tr><td><code>mobile_get_foreground_app</code></td><td>Which app is in front</td></tr>
+      <tr><td><code>mobile_clear_app_data</code> / <code>uninstall_app</code></td><td>Reset to a clean state</td></tr></table></div>
+    <div class="card"><h3>Screen interaction</h3>
+      <table><tr><th>Tool</th><th>What it does</th></tr>
+      <tr><td><code>mobile_list_elements_on_screen</code></td><td>UI elements with coordinates and properties (the &ldquo;eyes&rdquo;)</td></tr>
+      <tr><td><code>mobile_click_on_screen_at_coordinates</code></td><td>Tap by x,y or element ref</td></tr>
+      <tr><td><code>mobile_double_tap_on_screen</code>, <code>long_press…</code>, <code>drag…</code>, <code>swipe…</code></td><td>Gestures</td></tr>
+      <tr><td><code>mobile_take_screenshot</code> / <code>save_screenshot</code></td><td>Visual evidence</td></tr>
+      <tr><td><code>mobile_start/stop_screen_recording</code></td><td>Video of the session</td></tr></table></div>
+    <div class="card"><h3>Input, logs, cloud</h3>
+      <table><tr><th>Tool</th><th>What it does</th></tr>
+      <tr><td><code>mobile_type_keys</code> / <code>fill_text</code></td><td>Type or replace text</td></tr>
+      <tr><td><code>mobile_press_button</code></td><td>HOME, BACK, VOLUME, ENTER&hellip;</td></tr>
+      <tr><td><code>mobile_open_url</code></td><td>Open a link in the browser</td></tr>
+      <tr><td><code>mobile_get_device_logs</code>, <code>list_crashes</code>, <code>get_crash</code></td><td>logcat / unified log and crash reports</td></tr>
+      <tr><td><code>mobile_login_to_cloud_provider</code>, <code>list/allocate/release_remote_device</code></td><td>Reserve real cloud devices (Mobile Next Cloud)</td></tr></table></div>
+  </div>
+  <div class="note" style="margin-top:16px">Also registered in our workspace: <code>mobile_batch_commands</code> and <code>get_more_tools</code>. See the Mobile MCP wiki for their parameters.</div>
+  <p class="cap">Source: github.com/mobile-next/mobile-mcp README and the tool list registered in this workspace.</p>
+</section>
+
+<!-- 6 -->
+<section class="page" data-group="MCP & CLI" data-title="MCP configuration snippets">
+  <div class="eyebrow">Setup</div>
+  <h1>MCP code snippets</h1>
+  <p class="lead">Pick the snippet for your client. All of them launch the same server, so the tools above work identically.</p>
+  <div class="tabs" data-tabs>
+    <button class="on" data-t="a">VS Code (ours)</button><button data-t="b">Claude Desktop / Cursor</button><button data-t="c">Claude Code</button><button data-t="d">Auto-install</button><button data-t="e">Mobile Next Cloud</button>
+  </div>
+  <div class="panel on" data-p="a"><pre><code><span class="c">// .vscode/mcp.json  (this is the file in our project)</span>
+{
+  "servers": {
+    "mobilewright": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@mobilewright/mcp@latest"]
+    }
+  }
+}</code></pre><p class="cap">VS Code uses the <code>servers</code> key. <code>stdio</code> means VS Code starts the server as a child process; <code>-y</code> lets npx run it without prompting; <code>@latest</code> always fetches the newest version (pin a version in regulated environments).</p></div>
+  <div class="panel" data-p="b"><pre><code>{
+  "mcpServers": {
+    "mobilewright": {
+      "command": "npx",
+      "args": ["-y", "@mobilewright/mcp@latest"]
+    }
+  }
+}</code></pre><p class="cap">Clients that use an <code>mcpServers</code> block. Restart or reconnect after saving.</p></div>
+  <div class="panel" data-p="c"><pre><code>claude mcp add mobilewright -- npx -y @mobilewright/mcp@latest</code></pre><p class="cap">Registers the server with Claude Code in one command.</p></div>
+  <div class="panel" data-p="d"><pre><code>npx @mobilewright/mcp install          <span class="c"># pick which detected clients to configure</span>
+npx @mobilewright/mcp install --yes    <span class="c"># configure every detected client, no prompts</span></code></pre><p class="cap">Detects MCP clients on the machine (Claude Code, Cursor, VS Code, Codex, Gemini CLI and more).</p></div>
+  <div class="panel" data-p="e"><pre><code>{
+  "mcpServers": {
+    "mobilenext": { "url": "https://app.mobilenext.ai/mcp" }
+  }
+}</code></pre><p class="cap">Hosted option: no local device toolchain. You sign in through the browser and the agent controls a real cloud phone.</p></div>
+
+  <h2 style="margin:22px 0 10px">What an agent actually does (illustrative tool sequence for TC-001)</h2>
+  <table>
+    <tr><th>#</th><th>Manual step</th><th>MCP tool the agent calls</th></tr>
+    <tr><td>1</td><td>Find the device</td><td><code>mobile_list_available_devices</code></td></tr>
+    <tr><td>2</td><td>Open General Store</td><td><code>mobile_launch_app</code> (package <code>com.androidsample.generalstore</code>)</td></tr>
+    <tr><td>3</td><td>Read the form screen</td><td><code>mobile_list_elements_on_screen</code></td></tr>
+    <tr><td>4</td><td>Select India, type the name, choose Male, Let&rsquo;s Shop</td><td><code>mobile_click_on_screen_at_coordinates</code>, <code>mobile_swipe_on_screen</code>, <code>mobile_type_keys</code></td></tr>
+    <tr><td>5</td><td>Add first product, open cart</td><td><code>mobile_click_on_screen_at_coordinates</code></td></tr>
+    <tr><td>6</td><td>Verify product in cart; keep evidence</td><td><code>mobile_list_elements_on_screen</code>, <code>mobile_take_screenshot</code></td></tr>
+  </table>
+  <p class="cap">Illustrative: in our project we explored with <code>mobilewright-cli</code> (same ideas, shell commands) because we chose the CLI as primary and MCP as fallback.</p>
+  <h2 style="margin:18px 0 8px">Example prompt</h2>
+<pre><code>Open com.androidsample.generalstore on my connected device.
+Select India, enter the name Avinash Bhalerao, choose Male and tap Let's Shop.
+Add the first product to the cart, open the cart and verify the product is there.
+Then write that flow as a Mobilewright test.</code></pre>
+</section>
+
+<!-- 7 -->
+<section class="page" data-group="MCP & CLI" data-title="Mobilewright commands">
+  <div class="eyebrow">Command line</div>
+  <h1>Mobilewright commands, explained</h1>
+  <p class="lead">Two executables: <code>mobilewright</code> (run tests and utilities) and <code>mobilewright-cli</code> (interactive control for coding agents).</p>
+  <h2>1. <code>mobilewright</code> &mdash; test runner and utilities</h2>
+  <table>
+    <tr><th>Command</th><th>What it does</th><th>When to use</th></tr>
+    <tr><td><code>npx mobilewright doctor</code></td><td>Checks Node, JDK, Android SDK, adb and more; says how to fix gaps</td><td>First thing after install</td></tr>
+    <tr><td><code>npx mobilewright devices</code></td><td>Lists emulators, simulators and real devices</td><td>Confirm the device is visible</td></tr>
+    <tr><td><code>npx mobilewright init</code></td><td>Creates config and an example test (skips existing files)</td><td>Adding to an existing project</td></tr>
+    <tr><td><code>npx mobilewright test</code></td><td>Runs all tests</td><td>Daily run / CI</td></tr>
+    <tr><td><code>npx mobilewright test tests/add-to-cart.spec.ts --project android</code></td><td>Runs one spec on one project</td><td>Our TC-001 command</td></tr>
+    <tr><td><code>npx mobilewright show-report</code></td><td>Opens the HTML report</td><td>After a run</td></tr>
+    <tr><td><code>npx mobilewright merge-reports ./blob-reports</code></td><td>Combines reports from sharded CI runs</td><td>Parallel CI</td></tr>
+    <tr><td><code>npx mobilewright inspect</code></td><td>Browser UI with live screenshot and element locators</td><td>Finding the right locator</td></tr>
+    <tr><td><code>npx mobilewright codegen</code></td><td>Records your taps as test code</td><td>Quick first draft</td></tr>
+    <tr><td><code>npx mobilewright screenshot -o home.png</code></td><td>Saves a device screenshot</td><td>Evidence</td></tr>
+  </table>
+  <h2 style="margin:22px 0 8px">2. <code>mobilewright-cli</code> &mdash; for agents and exploration</h2>
+<pre><code>mobilewright-cli devices                          <span class="c"># list devices</span>
+mobilewright-cli launch com.androidsample.generalstore   <span class="c"># start the app</span>
+mobilewright-cli snapshot                          <span class="c"># accessibility tree with refs like [ref=e7]</span>
+mobilewright-cli fill e7 "Avinash Bhalerao"        <span class="c"># type into a field by ref</span>
+mobilewright-cli tap e9                            <span class="c"># tap an element by ref</span>
+mobilewright-cli expect visible --text "Cart"      <span class="c"># quick assertion</span>
+mobilewright-cli screenshot -o evidence.png        <span class="c"># save evidence</span></code></pre>
+  <div class="grid g2" style="margin-top:12px">
+    <div class="note">Refs change after every screen change. Always take a fresh <code>snapshot</code> before the next command. Refs shown above are illustrative.</div>
+    <div class="note ok">The CLI prints the equivalent Mobilewright code after each action, so an explored flow becomes a test with almost no retyping.</div>
+  </div>
+  <p class="cap">Other commands we used while exploring the General Store app: <code>find --text/--role/--test-id</code>, <code>swipe</code>, <code>button BACK</code>, <code>terminate</code>, <code>logs</code>. Run <code>mobilewright-cli --help</code> for the full list.</p>
+</section>
+
+<!-- 8 -->
+<section class="page" data-group="MCP & CLI" data-title="Test code & Page Objects">
+  <div class="eyebrow">Code</div>
+  <h1>Writing tests: API and our Page Object Model</h1>
+  <div class="grid g2">
+    <div>
+<pre><code><span class="c">// Locators: what the user sees</span>
+screen.getByRole('button', { name: 'Sign In' });
+screen.getByLabel('Email');
+screen.getByPlaceholder('Search...');
+screen.getByText('Welcome');
+screen.getByTestId('login-button');
+
+<span class="c">// Actions auto-wait for the element</span>
+await screen.getByLabel('Email').fill('a@b.com');
+await screen.getByRole('button', { name: 'Continue' }).tap();
+await screen.getByText('Terms').scrollIntoViewIfNeeded();
+
+<span class="c">// Assertions retry until true or timeout</span>
+await expect(screen.getByText(/welcome/i)).toBeVisible();
+await expect(screen.getByRole('listitem')).toHaveCount(3);</code></pre><p class="cap">Source: Mobilewright README, &ldquo;API at a glance&rdquo;. There is no CSS or XPath; locators are semantic.</p></div>
+    <div class="card soft"><h2>Why POM + data files</h2><ul class="clean"><li>Locators live only in <code>pages/</code>; specs read like the manual test case.</li><li>Test data lives only in <code>tests/data/&lt;spec&gt;.data.ts</code>.</li><li>A UI change is fixed in one place.</li><li>These are enforced rules in our automator agent.</li></ul></div>
+  </div>
+  <h2 style="margin:20px 0 8px">Our real files (TC-001)</h2>
+  <div class="tabs" data-tabs>
+    <button class="on" data-t="s">spec</button><button data-t="p">GeneralStorePage</button><button data-t="d">test data</button><button data-t="c">config (local + cloud)</button>
+  </div>
+  <div class="panel on" data-p="s"><pre><code>import { test, expect } from '@mobilewright/test';
+import { GeneralStorePage } from '../pages/GeneralStorePage';
+import { ProductsPage } from '../pages/ProductsPage';
+import { CartPage } from '../pages/CartPage';
+import { addToCartData } from './data/add-to-cart.data';
+
+const { user } = addToCartData;
+
+test('TC-001 Add first product to cart', async ({ screen }) => {
+  const generalStore = new GeneralStorePage(screen);
+  const products = new ProductsPage(screen);
+  const cart = new CartPage(screen);
+
+  await expect(generalStore.title).toBeVisible();
+  await generalStore.selectCountry(user.country);
+  await generalStore.enterName(user.name);
+  await generalStore.selectMale();
+  await generalStore.tapLetsShop();
+
+  await expect(products.title).toBeVisible();
+  const firstProduct = await products.firstProduct();
+  await products.addFirstProductToCart();
+  await products.openCart();
+
+  await expect(cart.title).toBeVisible();
+  await expect(cart.productNames).toHaveCount(1);
+  await expect(cart.productNames).toHaveText(firstProduct.name);
+  await expect(cart.productPrices).toHaveText(firstProduct.price);
+});</code></pre></div>
+  <div class="panel" data-p="p"><pre><code>export class GeneralStorePage {
+  constructor(private readonly screen: Screen) {}
+
+  get countryDropdown() {
+    return this.screen.getByTestId('com.androidsample.generalstore:id/spinnerCountry');
+  }
+  get nameField()  { return this.screen.getByPlaceholder('Enter name here'); }
+  get maleRadio()  { return this.screen.getByRole('radio', { name: 'Male' }); }
+  get letsShopButton() {
+    <span class="c">// The button label contains a double space</span>
+    return this.screen.getByRole('button', { name: /Let's\s+Shop/ });
+  }
+
+  async selectCountry(country: string) {
+    await this.countryDropdown.tap();
+    const option = this.screen.getByText(country, { exact: true });
+    await option.scrollIntoViewIfNeeded({ maxSwipes: 30 });
+    await option.tap();
+  }
+
+  async enterName(name: string) {
+    await this.nameField.fill(name);
+    <span class="c">// Dismiss the keyboard so the controls below the name field are reachable</span>
+    await this.screen.pressButton('BACK');
+  }
+}</code></pre><p class="cap">Abridged. The full file also has <code>selectMale()</code> and <code>tapLetsShop()</code>.</p></div>
+  <div class="panel" data-p="d"><pre><code>export const addToCartData = {
+  user: {
+    name: 'Avinash Bhalerao',
+    country: 'India',
+  },
+};</code></pre></div>
+  <div class="panel" data-p="c"><pre><code>import 'dotenv/config';
+import { defineConfig, type MobilewrightConfig } from 'mobilewright';
+import { browserStackDriver } from '@browserstack/mobilewright';
+
+const config: MobilewrightConfig = {
+  testDir: './tests',
+  timeout: 60_000,
+  projects: [{
+    name: 'android',
+    use: {
+      platform: 'android',
+      bundleId: 'com.androidsample.generalstore',
+      installApps: ['./builds/General-Store.apk'],
+    },
+  }],
+};
+
+<span class="c">// Same tests, cloud device: only the driver changes</span>
+if (process.env.MOBILEWRIGHT_CLOUD === 'browserstack') {
+  config.driver = browserStackDriver({
+    app: './builds/General-Store.apk',
+    project: 'Agentic Mobile Setup',
+  });
+  <span class="c">// (we also drop installApps and set osVersion '>=13', deviceType 'real')</span>
+}
+export default defineConfig(config);</code></pre></div>
+</section>
+
+<!-- 9 -->
+<section class="page" data-group="Value" data-title="Mobilewright vs Appium">
+  <div class="eyebrow">Comparison</div>
+  <h1>Mobilewright vs Appium and others</h1>
+  <p class="lead">Mobilewright&rsquo;s own comparison table is reproduced below, followed by where Appium is still the stronger choice. Treat the first table as vendor-authored and validate it in a pilot.</p>
+  <table>
+    <tr><th></th><th>Mobilewright</th><th>Appium</th><th>Detox</th><th>XCTest / Espresso</th></tr>
+    <tr><td><b>API style</b></td><td>Playwright (<code>getByRole</code>, <code>expect</code>)</td><td>Selenium / WebDriver</td><td>Custom</td><td>Native framework</td></tr>
+    <tr><td><b>Auto-wait</b></td><td class="yes">Built in, every action</td><td class="mid">Manual waits</td><td class="mid">Partial</td><td class="mid">Manual</td></tr>
+    <tr><td><b>Setup</b></td><td class="yes"><code>npm install mobilewright</code></td><td class="mid">Server + drivers + capabilities</td><td>React Native only</td><td>Xcode / Android Studio only</td></tr>
+    <tr><td><b>Cross-platform</b></td><td class="yes">iOS + Android, one API</td><td class="yes">Yes, verbose</td><td class="no">React Native only</td><td class="no">Single platform</td></tr>
+    <tr><td><b>AI agent support</b></td><td class="yes">First-class (accessibility tree, MCP, CLI)</td><td class="mid">Limited</td><td class="no">No</td><td class="no">No</td></tr>
+    <tr><td><b>Cloud real devices</b></td><td>Mobile Next, BrowserStack, Sauce Labs, TestMu AI, TestingBot</td><td>Yes (complex)</td><td>Simulators only</td><td>Yes</td></tr>
+    <tr><td><b>Locators</b></td><td class="yes">Semantic roles + labels</td><td>XPath, CSS, ID</td><td>Test IDs</td><td>Native queries</td></tr>
+  </table>
+  <p class="cap">Source: Mobilewright README, &ldquo;Why Mobilewright?&rdquo;.</p>
+  <div class="grid g2" style="margin-top:18px">
+    <div class="card"><h2>Where Mobilewright should help</h2>
+      <ul class="clean"><li><b>Faster start:</b> one npm install; no Appium server, driver or capability files to maintain.</li><li><b>Less flakiness from timing:</b> actions and assertions wait and retry by design.</li><li><b>More readable tests:</b> role/label locators instead of long XPath.</li><li><b>AI-native authoring:</b> agents explore through the accessibility tree and hand back real test code.</li><li><b>Zero per-run AI cost:</b> the committed test has no model calls.</li></ul></div>
+    <div class="card"><h2>Where Appium is still stronger</h2>
+      <ul class="clean"><li><b>Maturity and community:</b> years of production use, many plugins and tutorials.</li><li><b>Language choice:</b> client libraries beyond JavaScript/TypeScript (e.g. Java, Python, C#).</li><li><b>Existing investment:</b> large suites and skills already in place.</li><li><b>Breadth:</b> reach beyond mobile apps in some setups.</li></ul>
+      <p class="cap">These points are general industry knowledge, not from the Mobilewright docs.</p></div>
+  </div>
+  <div class="note warn" style="margin-top:16px"><b>Recommendation.</b> Do not rewrite existing Appium suites. Start new mobile flows in Mobilewright and run a time-boxed pilot (see next page) before any migration decision. The two can coexist.</div>
+</section>
+
+<!-- 10 -->
+<section class="page" data-group="Value" data-title="Efficiency & pilot KPIs">
+  <div class="eyebrow">Business value</div>
+  <h1>How it increases efficiency</h1>
+  <p class="lead">We have not run a head-to-head benchmark against Appium, so we do not quote percentage savings. Below are the mechanisms where time is saved, what we measured on our own project, and a KPI sheet to prove the gain in a pilot.</p>
+  <div class="grid g3">
+    <div class="card"><span class="pill">Setup</span><h3 style="margin-top:8px">Less to install and maintain</h3><p>No Appium server or per-platform driver stack. Our setup agent installed the toolchain, config, <code>.env.example</code> and verified the device in one guided run.</p></div>
+    <div class="card"><span class="pill">Authoring</span><h3 style="margin-top:8px">Agent-assisted, then deterministic</h3><p>The agent explores the live app through the accessibility tree and drafts the test. Tokens are spent once at authoring, not on every run.</p></div>
+    <div class="card"><span class="pill">Stability</span><h3 style="margin-top:8px">Built-in waiting</h3><p>Auto-wait and retrying assertions remove most hand-written sleeps and explicit waits.</p></div>
+    <div class="card"><span class="pill">Maintenance</span><h3 style="margin-top:8px">POM + data files</h3><p>One locator, one place. UI changes touch a page object, not every test.</p></div>
+    <div class="card"><span class="pill">Reach</span><h3 style="margin-top:8px">Same test, any device</h3><p>Local emulator today, a real cloud phone tomorrow: change the driver, not the test. We proved this with BrowserStack.</p></div>
+    <div class="card"><span class="pill">Governance</span><h3 style="margin-top:8px">Rules as code</h3><p>Gates, 2-run verification and no-secret rules are written into the agent file, so quality does not depend on who runs it.</p></div>
+  </div>
+  <h2 style="margin:22px 0 10px">Measured in this project</h2>
+  <div class="card bars">
+    <div class="row"><span>Local emulator run</span><div class="t"><i style="width:91%"></i></div><b>43.0 s</b></div>
+    <div class="row"><span>BrowserStack run 1</span><div class="t"><i style="width:100%"></i></div><b>47.4 s</b></div>
+    <div class="row"><span>BrowserStack run 2</span><div class="t"><i style="width:93%"></i></div><b>44.2 s</b></div>
+    <p class="cap">Duration of the TC-001 test itself. Cloud sessions add device allocation and app upload (about 1.1 minutes end to end per run).</p>
+  </div>
+  <div class="card soft" style="margin-top:16px"><div class="grid g2"><div><b>Agent file compaction:</b> the generic automator (37,934 bytes) was adapted to this project at 13,698 bytes (36%), cutting what the agent must read on every run.</div><div><b>Automation output for one manual case:</b> 3 page objects, 1 spec (30 lines) and 1 data file.</div></div></div>
+  <h2 style="margin:22px 0 10px">Pilot KPI sheet (fill in during a 2&ndash;4 week pilot)</h2>
+  <table>
+    <tr><th>KPI</th><th>How to measure</th><th>Baseline (Appium/manual)</th><th>Mobilewright</th></tr>
+    <tr><td>Environment setup time</td><td>Clean machine to first passing test</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+    <tr><td>Authoring time per test case</td><td>Manual steps to verified automated test</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+    <tr><td>Flaky-failure rate</td><td>Non-product failures per 100 runs</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+    <tr><td>Maintenance effort</td><td>Hours per sprint fixing broken locators</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+    <tr><td>Cloud device minutes</td><td>Minutes per full run and cost</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+  </table>
+</section>
+
+<!-- 11 -->
+<section class="page" data-group="Case studies" data-title="Case study 1: mobilewright-setup.md">
+  <div class="eyebrow">Case study 1</div>
+  <h1>mobilewright-setup.md: the whole ecosystem from one instruction</h1>
+  <p class="lead">Created by <b>Avinash</b>. A single agent instruction file that sets up the complete Mobilewright mobile-testing ecosystem. You point your AI assistant at it and say &ldquo;execute this&rdquo;; it does the rest and stops only where a human decision or secret is required.</p>
+  <h2 style="margin-bottom:10px">What the agent does</h2>
+  <div class="flow">
+    <div class="step"><b>1 Detect</b>OS, Node, npm, Java, adb, ANDROID_HOME, running emulators</div><div class="arrow">&rarr;</div>
+    <div class="step gate"><b>2 Ask</b>Interface (CLI / MCP), platform, local or cloud, IDE, language, package manager</div><div class="arrow">&rarr;</div>
+    <div class="step"><b>3 Install</b>mobilewright, @mobilewright/test, dotenv, cloud drivers, CLI</div><div class="arrow">&rarr;</div>
+    <div class="step"><b>4 Configure</b><code>mobilewright.config.ts</code>, <code>.env.example</code>, <code>.gitignore</code>, MCP registration</div><div class="arrow">&rarr;</div>
+    <div class="step"><b>5 Verify</b><code>doctor</code>, devices, launch, snapshot, smoke test</div><div class="arrow">&rarr;</div>
+    <div class="step"><b>6 Report</b>Status report and a setup ledger for re-runs</div>
+  </div>
+  <div class="grid g2" style="margin-top:18px">
+    <div class="card"><h2>What it produced for us</h2>
+      <table><tr><th>Item</th><th>Result</th></tr>
+      <tr><td>Environment</td><td>Windows, Node 22.18, Java 21, adb OK, emulator online</td></tr>
+      <tr><td>Choices</td><td>CLI primary + MCP fallback, Android, local + BrowserStack, VS Code Copilot, TypeScript, npm</td></tr>
+      <tr><td>App identified</td><td><code>com.androidsample.generalstore</code> read from the APK</td></tr>
+      <tr><td>Files</td><td>config, <code>.env.example</code>, <code>.gitignore</code>, <code>.vscode/mcp.json</code>, <code>builds/</code></td></tr>
+      <tr><td>Verification</td><td><code>doctor</code> ready; devices, launch and snapshot passed; smoke test passed</td></tr></table></div>
+    <div class="card"><h2>Safety rules built in</h2>
+      <ul class="clean"><li>Never read or print secrets; <code>.env.example</code> holds key names only.</li><li>Ask before risky or irreversible actions.</li><li>Writes a ledger so a later run resumes instead of repeating.</li><li>Covers local Android, local iOS (macOS), and cloud providers.</li></ul>
+      <div class="note warn" style="margin-top:12px">&ldquo;One click&rdquo; is accurate for the automation, not for decisions: it still asks a few setup questions, and a person must supply credentials.</div></div>
+  </div>
+  <p class="cap">File: mobilewright-setup.md (about 27.5 KB, 11 sections). Output ledger: .mobilewright-setup/mobilewright-setup-ledger.md.</p>
+</section>
+
+<!-- 12 -->
+<section class="page" data-group="Case studies" data-title="Case study 2: Test Case Automator">
+  <div class="eyebrow">Case study 2</div>
+  <h1>Test Case Automator: manual test case to verified automation</h1>
+  <p class="lead">An agent instruction file that turns a plain-language manual test case into structured, reviewed, verified Mobilewright code, using the Mobilewright CLI (or MCP) to explore the real app first. It was adapted to this repository (TypeScript, Mobilewright, Android) and now enforces our team rules.</p>
+  <div class="flow">
+    <div class="step"><b>Intake</b>Read steps and test data</div><div class="arrow">&rarr;</div>
+    <div class="step gate"><b>Gate 0</b>Confirm data, assertion, tool</div><div class="arrow">&rarr;</div>
+    <div class="step"><b>Plan</b>Analyse existing POM; reuse vs create</div><div class="arrow">&rarr;</div>
+    <div class="step gate"><b>Gate 1</b>Approve plan</div><div class="arrow">&rarr;</div>
+    <div class="step"><b>Discover</b>Explore live app, find locators</div><div class="arrow">&rarr;</div>
+    <div class="step"><b>Generate</b>Pages, spec, data file</div><div class="arrow">&rarr;</div>
+    <div class="step gate"><b>Gate 2</b>Review code</div><div class="arrow">&rarr;</div>
+    <div class="step"><b>Verify</b>2 consecutive passes</div><div class="arrow">&rarr;</div>
+    <div class="step gate"><b>Gate 4</b>Commit decision</div>
+  </div>
+  <h2 style="margin:22px 0 10px">Our manual test case, mapped to code</h2>
+  <table>
+    <tr><th>Manual step</th><th>Automated as</th><th>Lives in</th></tr>
+    <tr><td>1. Select country India from dropdown</td><td><code>generalStore.selectCountry(user.country)</code></td><td>GeneralStorePage</td></tr>
+    <tr><td>2. Fill name field</td><td><code>generalStore.enterName(user.name)</code></td><td>GeneralStorePage</td></tr>
+    <tr><td>3. Select radio button Male</td><td><code>generalStore.selectMale()</code></td><td>GeneralStorePage</td></tr>
+    <tr><td>4. Click Let&rsquo;s Shop</td><td><code>generalStore.tapLetsShop()</code></td><td>GeneralStorePage</td></tr>
+    <tr><td>5. Click first ADD TO CART</td><td><code>products.addFirstProductToCart()</code></td><td>ProductsPage</td></tr>
+    <tr><td>6. Click cart icon</td><td><code>products.openCart()</code></td><td>ProductsPage</td></tr>
+    <tr><td>7. Verify product in cart</td><td>1 item; name and price equal the first product</td><td>CartPage + spec</td></tr>
+  </table>
+  <div class="grid g2" style="margin-top:18px">
+    <div class="card"><h2>Rules the agent enforces</h2>
+      <ul class="clean"><li>Locators only in page objects; strict locator order: role &gt; label &gt; placeholder &gt; text &gt; testId &gt; type.</li><li>Test data only in <code>tests/data/&lt;spec&gt;.data.ts</code>.</li><li><b>Verified = 2 consecutive passing runs</b>; any fix restarts the count.</li><li>At most 3 self-heal attempts; assertions are never weakened.</li><li>No secrets read or printed; approval gates before generation and commit.</li></ul></div>
+    <div class="card"><h2>Structured outputs</h2>
+      <ul class="clean"><li><code>pages/GeneralStorePage.ts</code>, <code>ProductsPage.ts</code>, <code>CartPage.ts</code></li><li><code>tests/add-to-cart.spec.ts</code> and <code>tests/data/add-to-cart.data.ts</code></li><li><code>.test-case-automator/automator-ledger.md</code>: run history, decisions, open items</li><li><code>.test-case-automator/project-cache.md</code>: locator inventory</li><li>Also refactored <code>tests/smoke.spec.ts</code> to the POM at the user&rsquo;s request.</li></ul></div>
+  </div>
+  <div class="note ok" style="margin-top:16px"><b>Outcome:</b> TC-001 verified locally (3 consecutive passes) and on BrowserStack (2 of 2). The agent kept an auditable ledger of every decision and run.</div>
+</section>
+
+<!-- 13 -->
+<section class="page" data-group="Case studies" data-title="Results & lessons learned">
+  <div class="eyebrow">Evidence</div>
+  <h1>Results and lessons learned</h1>
+  <table>
+    <tr><th>Environment</th><th>Device</th><th>Result</th><th>Duration</th></tr>
+    <tr><td>Local</td><td>Android emulator Pixel_10_Pro_XL</td><td class="yes">3 consecutive passes (Verified)</td><td>~43&ndash;44 s each</td></tr>
+    <tr><td>BrowserStack run 1</td><td>Samsung Galaxy S25, Android 17 (real)</td><td class="yes">Passed</td><td>47.4 s</td></tr>
+    <tr><td>BrowserStack run 2</td><td>Samsung Galaxy S25, Android 17 (real)</td><td class="yes">Passed (2/2 Verified)</td><td>44.2 s</td></tr>
+  </table>
+  <h2 style="margin:22px 0 10px">Problems we hit, and how they were solved</h2>
+  <table>
+    <tr><th>Issue</th><th>Root cause</th><th>Fix</th><th>Type</th></tr>
+    <tr><td>Intermittent local failure at first step (<code>Cannot read properties of undefined (reading 'map')</code>)</td><td>Local driver returns no UI elements right after app start (about 3 of 9 early runs)</td><td>Added a wait on the title before the flow; re-run if it recurs</td><td><span class="pill warn">Environment</span></td></tr>
+    <tr><td>Male radio not found on cloud phone</td><td>Keyboard stayed open after typing the name and covered the radio group</td><td>Press hardware BACK after <code>fill</code> in <code>enterName</code></td><td><span class="pill">Script</span></td></tr>
+    <tr><td>Mid-session app install failed on BrowserStack</td><td>Cloud driver installs the app at session start, not mid-session</td><td>Drop <code>installApps</code> in cloud mode; use the driver <code>app</code> option</td><td><span class="pill">Config</span></td></tr>
+    <tr><td><code>BROWSERSTACK_TESTING_TIME_LIMIT_EXHAUSTED</code></td><td>Free-trial minutes used up</td><td>New account credentials in <code>.env</code></td><td><span class="pill warn">Account</span></td></tr>
+    <tr><td>Smoke test failed on text &ldquo;Cart&rdquo;</td><td>App was left on the Cart screen</td><td>Assert on the &ldquo;General Store&rdquo; title instead</td><td><span class="pill">Script</span></td></tr>
+  </table>
+  <div class="grid g2" style="margin-top:18px">
+    <div class="card"><h2>What worked well</h2><ul class="clean"><li>The same test ran on emulator and real cloud phone unchanged.</li><li>Gates and the 2-run rule produced trustworthy results.</li><li>Triage separated environment issues from script bugs.</li></ul></div>
+    <div class="card"><h2>What to watch</h2><ul class="clean"><li>Cloud devices behave differently (keyboard, timing): keep screens in page objects.</li><li>Keep credentials only in <code>.env</code>; keep the template (<code>.env.example</code>) value-free.</li><li>Raise timeouts for cloud (vendors recommend ~20&ndash;30 s) and expect queueing.</li></ul></div>
+  </div>
+</section>
+
+<!-- 14 -->
+<section class="page" data-group="Cloud" data-title="Cloud provider configuration">
+  <div class="eyebrow">Cloud devices</div>
+  <h1>Configuring cloud providers</h1>
+  <p class="lead">The same tests run on every provider. Only the <code>driver</code> in <code>mobilewright.config.ts</code> (and the credentials) change. Install the driver, export credentials, set the driver.</p>
+  <div class="tabs" data-tabs>
+    <button class="on" data-t="bs">BrowserStack</button><button data-t="mn">Mobile Next Cloud</button><button data-t="sl">Sauce Labs</button><button data-t="tm">TestMu AI (LambdaTest)</button><button data-t="tb">TestingBot</button><button data-t="sw">One config, many</button>
+  </div>
+
+  <div class="panel on" data-p="bs">
+    <div class="note ok" style="margin-bottom:10px"><b>Verified in this project</b> on a real Samsung Galaxy S25 (Android 17). Needs mobilewright 0.0.53 or later. Dashboard: App Automate.</div>
+<pre><code><span class="c"># 1. install the driver</span>
+npm install --save-dev @browserstack/mobilewright
+
+<span class="c"># 2. credentials (.env; never commit)</span>
+BROWSERSTACK_USERNAME=...
+BROWSERSTACK_ACCESS_KEY=...</code></pre>
+<pre><code><span class="c">// 3. mobilewright.config.ts</span>
+import { defineConfig } from 'mobilewright';
+import { browserStackDriver } from '@browserstack/mobilewright';
+
+export default defineConfig({
+  testDir: './tests',
+  bundleId: 'com.example.app',
+  driver: browserStackDriver({
+    app: 'bs://&lt;app-id&gt;',   <span class="c">// or a local .apk/.ipa path (uploaded for you)</span>
+    project: 'My project',
+  }),
+  projects: [
+    { name: 'android', use: { platform: 'android', deviceName: /Google Pixel 8\b/ } },
+    { name: 'ios', use: { platform: 'ios', deviceType: 'real', osVersion: '>=17 &lt;19' } },
+  ],
+});</code></pre>
+    <p class="cap">Our run command: <code>$env:MOBILEWRIGHT_CLOUD='browserstack'; npx mobilewright test tests/add-to-cart.spec.ts --project android</code>. Sessions appear in App Automate under the build name (ours: <code>mobilewright-run</code>).</p>
+  </div>
+
+  <div class="panel" data-p="mn">
+    <div class="note" style="margin-bottom:10px">Built by the Mobilewright team. The driver <b>ships with Mobilewright</b>; nothing extra to install. HTML report and results upload to mobilenext.ai after each run.</div>
+<pre><code><span class="c"># credentials: create an API key at mobilenext.ai</span>
+MOBILENEXT_API_KEY=...</code></pre>
+<pre><code>import { defineConfig } from 'mobilewright';
+import { MobileNextDriver } from '@mobilewright/driver-mobilenext';
+
+export default defineConfig({
+  testDir: './tests',
+  bundleId: 'com.example.app',
+  driver: new MobileNextDriver(),   <span class="c">// reads MOBILENEXT_API_KEY</span>
+  projects: [
+    { name: 'ios',     use: { platform: 'ios', deviceType: 'real', osVersion: '>=18', installApps: ['./build/app.ipa'] } },
+    { name: 'android', use: { platform: 'android', deviceType: 'real', installApps: ['./build/app.apk'] } },
+  ],
+});</code></pre>
+    <p class="cap">Debug device allocation with <code>DEBUG=mw:driver-mobilenext</code>.</p>
+  </div>
+
+  <div class="panel" data-p="sl">
+    <div class="note warn" style="margin-bottom:10px">Uses the Sauce Labs <b>Real Device Access API, available on Enterprise plans only</b>. Requires Android 13+ on Android devices. Package maintained by Sauce Labs.</div>
+<pre><code>npm install --save-dev @saucelabs/mobilewright-driver
+
+SAUCE_USERNAME=...
+SAUCE_ACCESS_KEY=...</code></pre>
+<pre><code>import { defineConfig } from 'mobilewright';
+import { sauceLabsDriver } from '@saucelabs/mobilewright-driver';
+
+export default defineConfig({
+  testDir: './tests',
+  use: { actionTimeout: 30_000 },
+  expect: { timeout: 30_000 },
+  driver: sauceLabsDriver({ region: 'us-west-1', build: 'my-first-build' }),
+  projects: [{
+    name: 'android',
+    use: {
+      platform: 'android',
+      deviceName: /Google_Pixel(?!.*Fold)/,
+      osVersion: '&gt;=13',
+      bundleId: 'com.saucelabs.mydemoapp.android',
+      installApps: 'https://github.com/saucelabs/my-demo-app-android/releases/download/2.3.0/mda-2.3.0-27.apk',
+    },
+  }],
+});</code></pre>
+    <p class="cap">Regions: us-west-1 (default), us-east-4, eu-central-1, asia-south-2. <code>installApps</code> accepts an https URL, an App Storage ID, or a local file.</p>
+  </div>
+
+  <div class="panel" data-p="tm">
+    <div class="note warn" style="margin-bottom:10px"><b>TestMu AI is the new name of LambdaTest.</b> Mobilewright support is in <b>beta</b>, real devices only, and the driver currently requires mobilewright <b>0.0.56 up to (not including) 0.1.0</b>. Our project uses 1.1.0, so using it would need an older pinned version until TestMu AI lists 1.x.</div>
+<pre><code>npm install --save-dev @testmuai/mobilewright
+
+TESTMU_USERNAME=...      <span class="c"># LT_USERNAME also works</span>
+TESTMU_ACCESS_KEY=...    <span class="c"># LT_ACCESS_KEY also works</span>
+
+<span class="c"># upload the app once; keep the lt:// id from the response</span>
+curl -u "$TESTMU_USERNAME:$TESTMU_ACCESS_KEY" \
+  -X POST https://manual-api.lambdatest.com/app/upload/realDevice \
+  -F "appFile=@app.apk"</code></pre>
+<pre><code>import { defineConfig } from 'mobilewright';
+import { testMuDriver } from '@testmuai/mobilewright';
+
+export default defineConfig({
+  testDir: './tests',
+  timeout: 180_000,
+  use: { actionTimeout: 20_000 },
+  expect: { timeout: 20_000 },
+  driver: testMuDriver({
+    apps: { android: 'lt://APP_ANDROID_ID', ios: 'lt://APP_IOS_ID' },
+    build: 'my-first-build',
+  }),
+  projects: [
+    { name: 'android', use: { platform: 'android', deviceName: /Pixel/, osVersion: '&gt;=13', bundleId: 'com.lambdatest.proverbial' } },
+  ],
+});</code></pre>
+    <p class="cap">The app under test goes in the driver <code>app</code>/<code>apps</code>, not in <code>installApps</code>.</p>
+  </div>
+
+  <div class="panel" data-p="tb">
+    <div class="note" style="margin-bottom:10px">Real devices, emulators and simulators via <code>@testingbot/mobilewright-driver</code>, maintained by TestingBot.</div>
+<pre><code>npm install --save-dev @testingbot/mobilewright-driver</code></pre>
+    <p>We did not test or capture the configuration for this provider. See <a href="https://mobilewright.dev/docs/cloud-providers/testingbot">mobilewright.dev/docs/cloud-providers/testingbot</a> for the exact driver options.</p>
+  </div>
+
+  <div class="panel" data-p="sw">
+    <p style="margin-bottom:10px">Keep one config and pick the driver by environment: local by default, a cloud when credentials are present. This is the pattern used in our project (gated by <code>MOBILEWRIGHT_CLOUD</code>).</p>
+<pre><code>import { defineConfig, type MobilewrightConfig } from 'mobilewright';
+import { browserStackDriver } from '@browserstack/mobilewright';
+import { MobileNextDriver } from '@mobilewright/driver-mobilenext';
+
+const config: MobilewrightConfig = { /* local config */ };
+
+if (process.env.BROWSERSTACK_USERNAME) {
+  config.driver = browserStackDriver({ app: './build/app.apk' });
+} else if (process.env.MOBILENEXT_API_KEY) {
+  config.driver = new MobileNextDriver();
+}
+export default defineConfig(config);</code></pre>
+<pre><code>npx mobilewright test                         <span class="c"># local device</span>
+BROWSERSTACK_USERNAME=... BROWSERSTACK_ACCESS_KEY=... npx mobilewright test   <span class="c"># BrowserStack</span></code></pre>
+  </div>
+
+  <h2 style="margin:22px 0 10px">Provider comparison</h2>
+  <table>
+    <tr><th>Provider</th><th>Package</th><th>Credentials</th><th>App handling</th><th>Watch out for</th></tr>
+    <tr><td>BrowserStack</td><td><code>@browserstack/mobilewright</code></td><td><code>BROWSERSTACK_USERNAME</code>, <code>BROWSERSTACK_ACCESS_KEY</code></td><td>Local path, <code>bs://</code> id or URL, uploaded for you</td><td>Trial minutes; no mid-session install</td></tr>
+    <tr><td>Mobile Next Cloud</td><td>bundled <code>@mobilewright/driver-mobilenext</code></td><td><code>MOBILENEXT_API_KEY</code></td><td><code>installApps</code> local build</td><td>Vendor is the framework author</td></tr>
+    <tr><td>Sauce Labs</td><td><code>@saucelabs/mobilewright-driver</code></td><td><code>SAUCE_USERNAME</code>, <code>SAUCE_ACCESS_KEY</code></td><td>URL, App Storage or local file</td><td>Enterprise plan only; Android 13+</td></tr>
+    <tr><td>TestMu AI (LambdaTest)</td><td><code>@testmuai/mobilewright</code></td><td><code>TESTMU_USERNAME</code>, <code>TESTMU_ACCESS_KEY</code></td><td><code>lt://</code> id, local file or URL</td><td>Beta; mobilewright &lt;0.1.0 only</td></tr>
+    <tr><td>TestingBot</td><td><code>@testingbot/mobilewright-driver</code></td><td>See provider docs</td><td>See provider docs</td><td>Not evaluated by us</td></tr>
+  </table>
+  <p class="cap">Source: mobilewright.dev cloud-provider pages, captured 14 Dec 2026. Vendor requirements change; re-check before adopting.</p>
+</section>
+
+<!-- 15 -->
+<section class="page" data-group="Wrap-up" data-title="Risks & recommendations">
+  <div class="eyebrow">Decision</div>
+  <h1>Risks, recommendations and next steps</h1>
+  <div class="grid g2">
+    <div class="card"><h2>Risks</h2>
+      <table><tr><th>Risk</th><th>Level</th><th>Mitigation</th></tr>
+      <tr><td>Young project (repo created Mar 2026)</td><td><span class="pill warn">Medium</span></td><td>Pin versions; pilot before wide rollout</td></tr>
+      <tr><td>Local driver flake after app start</td><td><span class="pill warn">Medium</span></td><td>Sync wait on first screen; CI retries</td></tr>
+      <tr><td>Cloud vendor constraints (plans, beta, version limits)</td><td><span class="pill warn">Medium</span></td><td>Pick provider per matrix; BrowserStack proven</td></tr>
+      <tr><td>Credential leakage</td><td><span class="pill bad">High if mishandled</span></td><td><code>.env</code> only; value-free template; rotate if exposed</td></tr>
+      <tr><td>Telemetry / data policy</td><td><span class="pill">Low</span></td><td>Review; opt-out variable <code>MOBILEWRIGHT_DISABLE_TELEMETRY=1</code> noted in our setup file</td></tr></table></div>
+    <div class="card"><h2>Recommendations</h2>
+      <ul class="clean">
+        <li><b>1. Approve a 2&ndash;4 week pilot</b> on 5&ndash;10 high-value flows using the KPI sheet.</li>
+        <li><b>2. Standardise on our two agent files</b> for setup and automation, with POM, data-file and 2-run rules.</li>
+        <li><b>3. Use BrowserStack</b> for real-device runs (already proven); evaluate others only if plans require.</li>
+        <li><b>4. Add CI</b> (GitHub Actions) with sharding and the HTML report.</li>
+        <li><b>5. Keep Appium suites</b> where they exist; add Mobilewright for new flows.</li>
+      </ul></div>
+  </div>
+  <h2 style="margin:22px 0 10px">Suggested roadmap</h2>
+  <div class="flow">
+    <div class="step"><b>Week 1</b>Run setup agent on 2&ndash;3 machines; automate 3 flows</div><div class="arrow">&rarr;</div>
+    <div class="step"><b>Week 2</b>Add iOS; CI pipeline; BrowserStack matrix of 3 devices</div><div class="arrow">&rarr;</div>
+    <div class="step"><b>Week 3&ndash;4</b>Measure KPIs vs baseline; collect team feedback</div><div class="arrow">&rarr;</div>
+    <div class="step gate"><b>Decision</b>Go / no-go for wider adoption</div>
+  </div>
+  <div class="note warn" style="margin-top:16px"><b>Open items in our repo:</b> nothing is committed yet; decide whether to commit <code>.test-case-automator/</code>; confirm whether iOS is in scope.</div>
+</section>
+
+<!-- 16 -->
+<section class="page" data-group="Wrap-up" data-title="Sources">
+  <div class="eyebrow">References</div>
+  <h1>Sources and data notes</h1>
+  <table>
+    <tr><th>Topic</th><th>Link</th></tr>
+    <tr><td>Mobilewright repository</td><td><a href="https://github.com/mobile-next/mobilewright">github.com/mobile-next/mobilewright</a></td></tr>
+    <tr><td>Mobilewright docs</td><td><a href="https://mobilewright.dev/docs/">mobilewright.dev/docs</a></td></tr>
+    <tr><td>Mobile MCP (tool list)</td><td><a href="https://github.com/mobile-next/mobile-mcp">github.com/mobile-next/mobile-mcp</a></td></tr>
+    <tr><td>MCP to CI guide</td><td><a href="https://mobilewright.dev/docs/guides/mcp-to-ci">mobilewright.dev/docs/guides/mcp-to-ci</a></td></tr>
+    <tr><td>Mobile Next</td><td><a href="https://mobilenext.ai">mobilenext.ai</a></td></tr>
+    <tr><td>BrowserStack</td><td><a href="https://mobilewright.dev/docs/cloud-providers/browserstack">mobilewright.dev/docs/cloud-providers/browserstack</a></td></tr>
+    <tr><td>Mobile Next Cloud</td><td><a href="https://mobilewright.dev/docs/cloud-providers/mobile-next-cloud">mobilewright.dev/docs/cloud-providers/mobile-next-cloud</a></td></tr>
+    <tr><td>Sauce Labs</td><td><a href="https://mobilewright.dev/docs/cloud-providers/saucelabs">mobilewright.dev/docs/cloud-providers/saucelabs</a></td></tr>
+    <tr><td>TestMu AI (LambdaTest)</td><td><a href="https://mobilewright.dev/docs/cloud-providers/testmu">mobilewright.dev/docs/cloud-providers/testmu</a></td></tr>
+    <tr><td>TestingBot</td><td><a href="https://mobilewright.dev/docs/cloud-providers/testingbot">mobilewright.dev/docs/cloud-providers/testingbot</a></td></tr>
+  </table>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card"><h2>Data notes</h2><ul class="clean"><li>Stars, forks, contributors and downloads captured 14 Dec 2026 from GitHub and npm; they change daily.</li><li>Run results and durations are from our own sessions on 13&ndash;14 Dec 2026.</li><li>No credentials or session tokens appear in this report.</li></ul></div>
+    <div class="card"><h2>Project files referenced</h2><ul class="clean"><li><code>mobilewright-setup.md</code>, <code>test-case-automator.md</code></li><li><code>mobilewright.config.ts</code>, <code>.vscode/mcp.json</code>, <code>RUN-TESTS.md</code></li><li><code>pages/</code>, <code>tests/</code>, <code>tests/data/</code></li><li><code>.test-case-automator/automator-ledger.md</code></li></ul></div>
+  </div>
+  <p class="foot">Prepared for management review. Design: card-based layout with Figma-style design tokens; no external assets, works offline.</p>
+</section>
+
+</main>
+</div>
+<div class="nav"><button class="prev" id="prev">&larr; Previous</button><span id="hint">Use &larr; &rarr; keys to navigate</span><button class="next" id="next">Next &rarr;</button></div>
+<div class="tools" role="toolbar" aria-label="Presenter tools">
+  <button id="bSlide" title="Slide mode / full screen (F)">&#9974; Slide mode <kbd>F</kbd></button>
+  <button id="bLaser" title="Laser pointer (L)">&#9679; Laser <kbd>L</kbd></button>
+  <button id="bPen" title="Highlighter pen: draw on the page (H). Turn off to click again.">&#9998; Highlight <kbd>H</kbd></button>
+  <button id="bClear" title="Clear drawing (C)">&#10005; Clear <kbd>C</kbd></button>
+</div>
+<canvas id="ink"></canvas>
+<div id="laser"></div>
+
+<script>
+(function(){
+  var pages=[].slice.call(document.querySelectorAll('.page'));
+  var rail=document.getElementById('rail');
+  var lastGroup='';
+  pages.forEach(function(p,i){
+    var g=p.getAttribute('data-group');
+    if(g!==lastGroup){var d=document.createElement('div');d.className='group';d.textContent=g;rail.appendChild(d);lastGroup=g;}
+    var a=document.createElement('a');
+    a.innerHTML='<i>'+(i+1)+'</i><span>'+p.getAttribute('data-title')+'</span>';
+    a.addEventListener('click',function(){go(i)});
+    a.id='nav'+i; rail.appendChild(a);
+  });
+  var cur=0;
+  function go(i){
+    cur=Math.max(0,Math.min(pages.length-1,i));
+    pages.forEach(function(p,k){p.classList.toggle('on',k===cur);document.getElementById('nav'+k).classList.toggle('on',k===cur)});
+    document.getElementById('prog').style.width=((cur+1)/pages.length*100)+'%';
+    document.getElementById('count').textContent='Page '+(cur+1)+' of '+pages.length;
+    document.getElementById('prev').disabled=cur===0;
+    document.getElementById('next').disabled=cur===pages.length-1;
+    history.replaceState(null,'','#'+(cur+1));
+    window.scrollTo(0,0);
+    if(typeof clearInk==='function')clearInk();
+  }
+  document.getElementById('prev').onclick=function(){go(cur-1)};
+  document.getElementById('next').onclick=function(){go(cur+1)};
+  document.addEventListener('keydown',function(e){
+    var k=e.key;
+    if(k==='ArrowRight'||k==='PageDown'||(k===' '&&!e.target.closest('button')))go(cur+1);
+    else if(k==='ArrowLeft'||k==='PageUp')go(cur-1);
+    else if(k==='f'||k==='F')toggleSlide();
+    else if(k==='l'||k==='L')toggleLaser();
+    else if(k==='h'||k==='H')togglePen();
+    else if(k==='c'||k==='C')clearInk();
+    else if(k==='Escape'){setPen(false);setLaser(false);}
+  });
+
+  /* ---- presenter tools ---- */
+  var body=document.body, laser=document.getElementById('laser'), ink=document.getElementById('ink'), ctx=ink.getContext('2d');
+  function fit(){
+    var z=body.classList.contains('slide')?Math.max(1,Math.min(1.7,window.innerWidth/1200)):1;
+    document.documentElement.style.setProperty('--fit',z);
+  }
+  function sizeInk(){ink.width=window.innerWidth;ink.height=window.innerHeight;}
+  function clearInk(){ctx.clearRect(0,0,ink.width,ink.height);}
+  function setSlide(on){
+    body.classList.toggle('slide',on);
+    document.getElementById('bSlide').classList.toggle('on',on);
+    fit();
+  }
+  function toggleSlide(){
+    var on=!body.classList.contains('slide');
+    setSlide(on);
+    if(on){
+      var el=document.documentElement;
+      if(el.requestFullscreen&&!document.fullscreenElement)el.requestFullscreen().catch(function(){});
+    }else if(document.fullscreenElement&&document.exitFullscreen){
+      document.exitFullscreen().catch(function(){});
+    }
+  }
+  document.addEventListener('fullscreenchange',function(){
+    if(!document.fullscreenElement&&body.classList.contains('slide'))setSlide(false);
+  });
+  function setLaser(on){
+    body.classList.toggle('laser',on);
+    document.getElementById('bLaser').classList.toggle('on',on);
+    laser.style.display=on?'block':'none';
+    if(on)setPen(false);
+  }
+  function toggleLaser(){setLaser(!body.classList.contains('laser'));}
+  function setPen(on){
+    body.classList.toggle('pen',on);
+    document.getElementById('bPen').classList.toggle('on',on);
+    if(on)setLaser(false);
+  }
+  function togglePen(){setPen(!body.classList.contains('pen'));}
+  document.addEventListener('mousemove',function(e){
+    laser.style.transform='translate('+e.clientX+'px,'+e.clientY+'px)';
+  });
+  document.addEventListener('mousedown',function(e){
+    if(!body.classList.contains('laser'))return;
+    var r=document.createElement('div');r.className='ripple';
+    r.style.left=e.clientX+'px';r.style.top=e.clientY+'px';
+    document.body.appendChild(r);setTimeout(function(){r.remove()},650);
+  });
+  var drawing=false,last=null;
+  function pos(e){return {x:e.clientX,y:e.clientY};}
+  ink.addEventListener('pointerdown',function(e){drawing=true;last=pos(e);ink.setPointerCapture(e.pointerId);});
+  ink.addEventListener('pointermove',function(e){
+    if(!drawing)return;
+    var p=pos(e);
+    ctx.lineCap='round';ctx.lineJoin='round';
+    ctx.strokeStyle='rgba(255,214,0,.55)';ctx.lineWidth=16;
+    ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.stroke();
+    last=p;
+  });
+  ['pointerup','pointercancel'].forEach(function(t){ink.addEventListener(t,function(){drawing=false;});});
+  ink.addEventListener('wheel',function(e){window.scrollBy(0,e.deltaY);clearInk();},{passive:true});
+  window.addEventListener('resize',function(){sizeInk();fit();});
+  document.getElementById('bSlide').onclick=toggleSlide;
+  document.getElementById('bLaser').onclick=toggleLaser;
+  document.getElementById('bPen').onclick=togglePen;
+  document.getElementById('bClear').onclick=clearInk;
+  sizeInk();
+  document.querySelectorAll('[data-tabs]').forEach(function(tabs){
+    var scope=tabs.parentElement;
+    tabs.querySelectorAll('button').forEach(function(b){
+      b.addEventListener('click',function(){
+        tabs.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});
+        scope.querySelectorAll('.panel').forEach(function(p){p.classList.toggle('on',p.getAttribute('data-p')===b.getAttribute('data-t'))});
+      });
+    });
+  });
+  document.querySelectorAll('pre').forEach(function(pre){
+    var btn=document.createElement('button');btn.className='copy';btn.textContent='Copy';
+    btn.addEventListener('click',function(){
+      var t=pre.querySelector('code').innerText;
+      (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){btn.textContent='Copied'},function(){btn.textContent='Select + Ctrl+C'});
+      setTimeout(function(){btn.textContent='Copy'},1500);
+    });
+    pre.appendChild(btn);
+  });
+  var start=parseInt((location.hash||'#1').slice(1),10)||1;
+  go(start-1);
+})();
+</script>
+</body>
+</html>

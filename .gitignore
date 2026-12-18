@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+node_modules/
+*.apk
+builds/*.ipa
+test-results/
+.mobilewright-cli/
+playwright-report/
+report/
+.deepeval/
